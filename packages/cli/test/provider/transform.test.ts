@@ -2059,12 +2059,12 @@ describe("ProviderTransform.variants", () => {
     expect(result.max).toEqual({ reasoningEffort: "max" })
   })
 
-  test("zai coding plan glm-5.3 maps native efforts and compatibility aliases", () => {
+  test.each(["glm-5.3", "glm-5.4"])("zai coding plan %s maps native efforts and compatibility aliases", (id) => {
     const model = createMockModel({
-      id: "glm-5.3",
+      id,
       providerID: "zai-coding-plan",
       api: {
-        id: "glm-5.3",
+        id,
         url: "https://api.z.ai/api/coding/paas/v4",
         npm: "@ai-sdk/openai-compatible",
       },

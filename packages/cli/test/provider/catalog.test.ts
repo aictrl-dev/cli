@@ -64,12 +64,16 @@ describe("model catalog", () => {
     for (const id of ["gpt-5.2", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna"]) {
       expect(providers["openai"].models[id], id).toBeDefined()
     }
-    for (const id of ["glm-5.2", "glm-5.3"]) {
+    for (const id of ["glm-5.2", "glm-5.3", "glm-5.4"]) {
       const glm = providers["zai-coding-plan"].models[id]
       expect(glm.api.url).toBe("https://api.z.ai/api/coding/paas/v4")
       expect(glm.capabilities.interleaved).toEqual({ field: "reasoning_content" })
       expect(glm.limit).toEqual({ context: 1_000_000, output: 131_072 })
     }
+    expect(providers["zai-coding-plan"].models["glm-5.4"].capabilities).toMatchObject({
+      attachment: true,
+      input: { image: true, video: false, pdf: false },
+    })
   })
 
   // Values from models.dev and OpenAI's model pages.
@@ -183,6 +187,7 @@ describe("provider registry", () => {
           max: { reasoningEffort: "max" },
         })
         expect(models["glm-5.3"].variants?.["max"]).toEqual({ reasoningEffort: "max" })
+        expect(models["glm-5.4"].variants?.["high"]).toEqual({ reasoningEffort: "high" })
       },
     })
   })
