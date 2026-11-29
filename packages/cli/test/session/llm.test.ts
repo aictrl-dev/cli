@@ -351,7 +351,7 @@ describe("session.llm.stream", () => {
     })
   })
 
-  test.each(["glm-5.2", "glm-5.3"])("sends Coding Plan payload for %s", async (modelID) => {
+  test.each(["glm-5.2", "glm-5.3", "glm-5.4"])("sends Coding Plan payload for %s", async (modelID) => {
     const server = state.server
     if (!server) {
       throw new Error("Server not initialized")
