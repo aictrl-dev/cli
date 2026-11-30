@@ -57,7 +57,8 @@
 6. Refresh the pinned [released consumer smoke](examples/released-smoke/README.md)
    in a follow-up CLI PR once the new packages are visible on npm. Update the
    package versions and Linux x64 baseline binary SHA-256 in the active workflow
-   and example. Update the runner's expected version and release commit, then
+   and example. Update the root README's PR-review recipe to the same version.
+   Update the runner's expected version and release commit, then
    run the fixture against a fresh install of the pinned native package.
 7. In a separate aictrl application PR, update `docker/executor/Dockerfile` to
    the published version. Build the executor image and rerun the headless
