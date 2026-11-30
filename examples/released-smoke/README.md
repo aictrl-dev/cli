@@ -1,6 +1,6 @@
 # Released CLI consumer-contract smoke
 
-A credential-free companion to the [real-provider PR review recipe](../../README.md#2-drop-in-github-actions-pr-review-split-secret-pattern). This runs published **0.5.4**, rather than building repository source. A scripted loopback provider requests a real file read and checks the returned bytes. It tests CLI integration, JSON events and failure handling; it does not measure model coding quality or establish safety for untrusted checkouts.
+A credential-free companion to the [real-provider PR review recipe](../../README.md#2-drop-in-github-actions-pr-review-split-secret-pattern). It runs the published **0.5.6** binary. A scripted loopback provider requests a real file read and checks the returned bytes. It tests CLI integration, JSON events and failure handling; it does not measure model coding quality or establish safety for untrusted checkouts.
 
 ## Run locally
 
@@ -9,10 +9,10 @@ Use Node **20.20.2** and the published Linux x64 baseline native package. Packag
 ```bash
 CLI_DIR=$(mktemp -d)
 npm install --prefix "$CLI_DIR" --ignore-scripts --no-audit --no-fund \
-  @aictrl/cli@0.5.4 @aictrl/cli-linux-x64-baseline@0.5.4
+  @aictrl/cli@0.5.6 @aictrl/cli-linux-x64-baseline@0.5.6
 node examples/released-smoke/smoke.mjs \
   --binary "$CLI_DIR/node_modules/@aictrl/cli-linux-x64-baseline/bin/aictrl" \
-  --expected-sha256 f12a54259ae0d77d85fd6d0cfefe1dcc742b95a617ca71e48f4fdfb2575182ee \
+  --expected-sha256 44af63abe00fad5c371d34fdb7cffd13d7a0c1bf8808706906b2cf1c088d3092 \
   --evidence-dir "$CLI_DIR/evidence"
 ```
 
@@ -26,6 +26,6 @@ The [active workflow](../../.github/workflows/released-smoke.yml) runs on change
 
 Neither workflow runs on `pull_request` or `pull_request_target`. The npm setup step uses network access; the CI job does not enforce no-egress isolation. The local transport binds only an ephemeral loopback port. Environment and tool restrictions are not an operating-system sandbox.
 
-Released instruction discovery is imperfect ([#250](https://github.com/aictrl-dev/cli/issues/250)), so the runner rejects ancestor `AGENTS.md` and `.opencode/AGENTS.md` files before launching the CLI. Closed stdin avoids [#210](https://github.com/aictrl-dev/cli/issues/210). Ambient shell/config execution concerns remain [#245](https://github.com/aictrl-dev/cli/issues/245); use only this owned fixture, not an unknown PR checkout.
+The runner launches the CLI in a temporary workspace. Before launch it rejects `AGENTS.md` and `.opencode/AGENTS.md` in that workspace or any of its parent directories to avoid loading ambient instructions. Closed stdin avoids [#210](https://github.com/aictrl-dev/cli/issues/210). Ambient shell/config execution concerns remain [#245](https://github.com/aictrl-dev/cli/issues/245); use only this owned fixture, not an unknown PR checkout.
 
-The runner passed local acceptance against the pinned released artifact. GitHub Actions execution must be checked separately; adding the workflow alone is not evidence of a successful CI run.
+Check the GitHub Actions run for CI results against the pinned binary.

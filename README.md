@@ -121,7 +121,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
       # Pin a version for reproducible runs; update it when you upgrade.
-      - run: npm install -g @aictrl/cli@0.5.4
+      - run: npm install -g @aictrl/cli@0.5.6
 
       # The harness loads AGENTS.md files as instructions, and the pull request can add them.
       # Remove them so the review follows only the prompt below.

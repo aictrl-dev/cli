@@ -54,11 +54,20 @@
    succeeds, inspect the failure before rerunning: npm versions are immutable.
 5. Independently install `@aictrl/cli@<version>` in a temporary directory and
    verify `./node_modules/.bin/aictrl --version` equals `<version>`.
-6. In a separate aictrl application PR, update `docker/executor/Dockerfile` to
+6. Refresh the pinned [released consumer smoke](examples/released-smoke/README.md)
+   in a follow-up CLI PR once the new packages are visible on npm. Update the
+   package versions and Linux x64 baseline binary SHA-256 in the active workflow,
+   the example workflow, and the example README's local command. Update the root
+   README's PR-review recipe to the same version. Update the runner's expected
+   version and release commit, then run the fixture against a fresh install of
+   the pinned native package.
+7. In a separate aictrl application PR, update `docker/executor/Dockerfile` to
    the published version. Build the executor image and rerun the headless
    discovery and idle-stream fixtures against its binary. Promote through
    `sandbox` before `main`; verify a sandbox review persists MCP findings and
    a stalled stream reports a timeout rather than waiting for the job limit.
+
+Record each candidate's verification evidence in its release PR.
 
 ## Platform packages
 
@@ -101,64 +110,3 @@ Before merging the bump, build the binary with the old and the new Bun and
 compare time to first response and RSS: run a one-turn `aictrl run` against a
 stub model in a fresh, CPU- and memory-limited container, several times each.
 Moving from Bun 1.3.10 to 1.4.3 alone changed them by about 85 ms and 85 MB.
-
-## 0.5.4 candidate
-
-- **Why a patch bump (0.5.4):** the range `v0.5.3..97cc5be868` is four PRs,
-  #233, #234, #235 and the test-only #237. They change the system prompt and
-  add the GPT-6 family, which CLAUDE.md treats as patch-level model support,
-  and fix a flaky test. No CLI flag,
-  command, config key or NDJSON event field is removed, and `schemaVersion`
-  stays `"1"`. One model option is removed: with an API key, `gpt-6-astra`
-  and `gpt-6.1-sol` no longer offer the `none` effort variant, which OpenAI
-  rejects for them, so no working configuration loses it (#234).
-- **System prompt:** every model except Codex sign-in sessions now gets one
-  shared base prompt, `default.txt` (#233 trims it and renames it from
-  `qwen.txt`; #235 removes `anthropic.txt`, `beast.txt`, `gemini.txt` and
-  `trinity.txt`). Codex sign-in still sends `codex_header.txt` as
-  `instructions`. Gemini, Claude and GPT were not re-validated on the final
-  wording; only `zai-coding-plan/glm-5.3` was (see the CHANGELOG).
-- **Defaults:** with nothing configured or recently used, an OpenAI-only setup
-  defaults to `gpt-6.1-sol` (was `gpt-5.6-terra`), and the small model is
-  `gpt-6-luna` (#234).
-- **Published package set:** unchanged from 0.5.3 (the 7 packages above).
-- **Bun:** the binary must embed `Bun v1.4.3`.
-- Evidence, on the release commit with Bun 1.4.3 (on `e88ed7f432`; after the
-  rebase onto #237 the full suite and step-2 list were run again):
-  - step-2 regressions: 95 pass, 0 fail (8 files);
-  - `bun test --timeout 30000` (packages/cli): 1809 pass, 6 skip, 0 fail
-    (1815 tests, 148 files), the same after the rebase onto #237; the
-    formerly flaky `handles filenames with # character` test (fixed by #237)
-    also passes alone in a clean `env -i CI=true` environment;
-  - `bun turbo typecheck --force`: 6/6;
-  - `AICTRL_VERSION=0.5.4 AICTRL_BUILD_SINGLE=true bun turbo build --force`
-    (CI's build): 3/3 tasks, builds only `cli-linux-x64-baseline`;
-    `aictrl --version` prints `0.5.4` and the binary embeds `Bun v1.4.3`;
-  - the five binary-capable `aictrl run` suites with `AICTRL_TEST_BINARY` set
-    to that binary: 21 pass, 0 fail;
-  - `wrapper-binary-resolution`, the NDJSON schema tests (`run-schema-v1`,
-    `events-command`, `run-user-message`, `run-event-race`), `bun-version-pin`
-    and the prompt tests (`system`, `llm`, `headless-prompt-budget`): 76 pass,
-    0 fail;
-  - a one-turn `aictrl run --format json` of that binary against a stub
-    OpenAI-compatible endpoint, with isolated `HOME`/XDG dirs: exit 0, one
-    model request, 10 events, `schemaVersion` `"1"`, both terminal statuses
-    `completed`; the request's single system message starts with the trimmed
-    `default.txt` (2,602 chars), including the new Task-tool and
-    rejected-call lines, followed by the environment block;
-  - `AICTRL_VERSION=0.5.4 bun run build` builds the 7 targets. `npm pack` of
-    each platform package gives `bin/aictrl` (`aictrl.exe` on windows),
-    `bin/aictrl.map`, `LICENSE` and a `package.json` whose `os`, `cpu` and
-    `libc` match the table. publish.yml's manifest step, run on a copy, writes
-    exactly those 7 names at `0.5.4` into `optionalDependencies`; the wrapper
-    tarball has 4 files, 18.3 kB unpacked.
-  - not repeated from 0.5.3: the local-registry (verdaccio) publish, the
-    visibility step and the fresh-container installs. `bin/aictrl`,
-    `script/build.ts` and `publish.yml` are unchanged in `v0.5.3..97cc5be868`,
-    and the tarballs above match 0.5.3's except for the version, so those
-    checks would exercise the same code. The publish workflow's visibility
-    gate and install smoke, and the clean `npm install` in step 5, still check
-    0.5.4 itself after merge.
-
-Publication and executor promotion are separate gates. Preparing this candidate
-PR does not publish npm packages or deploy an executor image.
