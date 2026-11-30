@@ -26,6 +26,6 @@ The [active workflow](../../.github/workflows/released-smoke.yml) runs on change
 
 Neither workflow runs on `pull_request` or `pull_request_target`. The npm setup step uses network access; the CI job does not enforce no-egress isolation. The local transport binds only an ephemeral loopback port. Environment and tool restrictions are not an operating-system sandbox.
 
-To keep repository instructions out of the fixture, the runner rejects ancestor `AGENTS.md` and `.opencode/AGENTS.md` files before launching the CLI. Closed stdin avoids [#210](https://github.com/aictrl-dev/cli/issues/210). Ambient shell/config execution concerns remain [#245](https://github.com/aictrl-dev/cli/issues/245); use only this owned fixture, not an unknown PR checkout.
+The runner launches the CLI in a temporary workspace. Before launch it rejects `AGENTS.md` and `.opencode/AGENTS.md` in that workspace or any of its parent directories to avoid loading ambient instructions. Closed stdin avoids [#210](https://github.com/aictrl-dev/cli/issues/210). Ambient shell/config execution concerns remain [#245](https://github.com/aictrl-dev/cli/issues/245); use only this owned fixture, not an unknown PR checkout.
 
 Check the GitHub Actions run for CI results against the pinned binary.
