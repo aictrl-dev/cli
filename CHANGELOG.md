@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Features
+
+- **Built-in GLM-5.4** is available as `zai-coding-plan/glm-5.4` with text and image inputs, tool calls, and reasoning-effort variants. (#263)
+
 ## 0.5.5 (2026-11-04)
 
 ### Behaviour changes

@@ -455,7 +455,7 @@ export namespace ProviderTransform {
       model.api.id.includes(v),
     )
     const adaptiveEfforts = ["low", "medium", "high", "max"]
-    if (model.providerID === "zai-coding-plan" && model.api.id === "glm-5.3") {
+    if (model.providerID === "zai-coding-plan" && ["glm-5.3", "glm-5.4"].includes(model.api.id)) {
       return {
         low: { reasoningEffort: "low" },
         medium: { reasoningEffort: "high" },

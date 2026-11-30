@@ -1,3 +1,4 @@
+import { createOpenAICompatible } from "@ai-sdk/openai-compatible"
 import { describe, expect, test } from "bun:test"
 import path from "path"
 import { tmpdir } from "../fixture/fixture"
@@ -64,12 +65,42 @@ describe("model catalog", () => {
     for (const id of ["gpt-5.2", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna"]) {
       expect(providers["openai"].models[id], id).toBeDefined()
     }
-    for (const id of ["glm-5.2", "glm-5.3"]) {
+    for (const id of ["glm-5.2", "glm-5.3", "glm-5.4"]) {
       const glm = providers["zai-coding-plan"].models[id]
       expect(glm.api.url).toBe("https://api.z.ai/api/coding/paas/v4")
       expect(glm.capabilities.interleaved).toEqual({ field: "reasoning_content" })
       expect(glm.limit).toEqual({ context: 1_000_000, output: 131_072 })
     }
+    // Z.ai lists video and files for the model. The CLI's OpenAI-compatible SDK
+    // rejects those attachments before HTTP, so the catalog lists image support.
+    expect(providers["zai-coding-plan"].models["glm-5.4"].capabilities).toMatchObject({
+      attachment: true,
+      input: { image: true, video: false, pdf: false },
+    })
+  })
+
+  test.each(["video/mp4", "application/pdf"])("GLM-5.4 rejects %s in the SDK before HTTP", async (mediaType) => {
+    const glm = ModelCatalog.providers()["zai-coding-plan"].models["glm-5.4"]
+    expect(glm.api.npm).toBe("@ai-sdk/openai-compatible")
+    const rejectNetwork = () => {
+      throw new Error("Unexpected HTTP request for an unsupported attachment")
+    }
+    const sdk = createOpenAICompatible({
+      name: glm.providerID,
+      baseURL: "http://127.0.0.1:1",
+      apiKey: "fixture",
+      fetch: Object.assign(rejectNetwork, { preconnect: rejectNetwork }),
+    })
+    await expect(
+      sdk.languageModel(glm.api.id).doStream({
+        prompt: [
+          {
+            role: "user",
+            content: [{ type: "file", mediaType, data: new Uint8Array([1, 2, 3]) }],
+          },
+        ],
+      }),
+    ).rejects.toThrow(`file part media type ${mediaType}`)
   })
 
   // Values from models.dev and OpenAI's model pages.
@@ -183,6 +214,7 @@ describe("provider registry", () => {
           max: { reasoningEffort: "max" },
         })
         expect(models["glm-5.3"].variants?.["max"]).toEqual({ reasoningEffort: "max" })
+        expect(models["glm-5.4"].variants?.["high"]).toEqual({ reasoningEffort: "high" })
       },
     })
   })
