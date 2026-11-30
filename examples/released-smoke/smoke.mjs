@@ -37,8 +37,8 @@ let pendingFailure
 let signalVersion = 0
 const report = {
   recipe: marker,
-  expectedVersion: "0.5.4",
-  releaseSourceCommit: "6c661f4cf3e3d555a0f290bc22e071c6de4bd19b",
+  expectedVersion: "0.5.6",
+  releaseSourceCommit: "7d4c1f77f6df656ec7238453da953ef0bfa41a4e",
   startedUTC: new Date().toISOString(),
   nodeVersion: process.version,
   binary,
@@ -221,7 +221,7 @@ try {
     ["home", "data", "config", "cache", "state"].map((name) => [name, path.join(root, name)]),
   )
   await Promise.all([workspace, ...Object.values(dirs)].map((dir) => mkdir(dir)))
-  // v0.5.4 still discovers nested instruction files despite the config flag.
+  // Keep host and repository instructions out of the owned fixture.
   for (let directory = workspace; ; directory = path.dirname(directory)) {
     for (const name of ["AGENTS.md", ".opencode/AGENTS.md"]) {
       const instruction = path.join(directory, name)
@@ -317,7 +317,7 @@ try {
   report.config = config
   const version = await run("version", ["--version"], env, workspace)
   assert.equal(version.code, 0)
-  assert.equal(version.stdout.trim(), "0.5.4", "Released native version")
+  assert.equal(version.stdout.trim(), report.expectedVersion, "Released native version")
   assert.equal(requests.length, 0, "Version command must not call the model")
   const prompt = `${marker}: Read fixture.txt, then report the fixture result.`
   const positive = await run(

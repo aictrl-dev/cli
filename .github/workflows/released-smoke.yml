@@ -32,14 +32,14 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/aictrl-owned-cli" \
             --ignore-scripts --no-audit --no-fund \
-            @aictrl/cli@0.5.4 @aictrl/cli-linux-x64-baseline@0.5.4
-          node -e 'const fs=require("node:fs"); const root=process.env.RUNNER_TEMP+"/aictrl-owned-cli/node_modules/@aictrl/"; for(const name of ["cli","cli-linux-x64-baseline"]){const p=JSON.parse(fs.readFileSync(root+name+"/package.json","utf8")); if(p.version!=="0.5.4") throw new Error("Unexpected package version"); console.log(p.name+"@"+p.version)}'
+            @aictrl/cli@0.5.6 @aictrl/cli-linux-x64-baseline@0.5.6
+          node -e 'const fs=require("node:fs"); const root=process.env.RUNNER_TEMP+"/aictrl-owned-cli/node_modules/@aictrl/"; for(const name of ["cli","cli-linux-x64-baseline"]){const p=JSON.parse(fs.readFileSync(root+name+"/package.json","utf8")); if(p.version!=="0.5.6") throw new Error("Unexpected package version"); console.log(p.name+"@"+p.version)}'
       - name: Run owned fixture against released native artifact
         shell: bash
         run: |
           node "$RECIPE_DIR/smoke.mjs" \
             --binary "$RUNNER_TEMP/aictrl-owned-cli/node_modules/@aictrl/cli-linux-x64-baseline/bin/aictrl" \
-            --expected-sha256 f12a54259ae0d77d85fd6d0cfefe1dcc742b95a617ca71e48f4fdfb2575182ee \
+            --expected-sha256 44af63abe00fad5c371d34fdb7cffd13d7a0c1bf8808706906b2cf1c088d3092 \
             --evidence-dir "$RUNNER_TEMP/aictrl-owned-evidence"
       - name: Retain only inert fixture evidence
         if: always()
