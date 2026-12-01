@@ -61,6 +61,11 @@ const STRUCTURED_OUTPUT_MISSING =
 
 const STRUCTURED_OUTPUT_REJECTED = `a tool call was rejected; ${STRUCTURED_OUTPUT_MISSING}`
 
+// The last step of a schema run. The text-only max-steps prompt would forbid
+// StructuredOutput, the only way to return a result already on disk (#267).
+const STRUCTURED_OUTPUT_LAST_STEP =
+  "The step limit is reached: this is the last step, and no other tool call will run. Call StructuredOutput now with the path of the result file you have written, as it stands."
+
 const STRUCTURED_OUTPUT_SYSTEM_PROMPT = `IMPORTANT: The user has requested structured output. Write your final result as JSON to a file in the working directory, then call the StructuredOutput tool with that file's path. Do NOT respond with plain text.`
 
 export namespace SessionPrompt {
@@ -732,6 +737,7 @@ export namespace SessionPrompt {
 
       // normal processing
       const isLastStep = step >= maxSteps
+      const notice = isLastStep && contract ? STRUCTURED_OUTPUT_LAST_STEP : reminder
       const processor = SessionProcessor.create({
         assistantMessage: (await Session.updateMessage({
           id: Identifier.ascending("message"),
@@ -838,15 +844,15 @@ export namespace SessionPrompt {
         system,
         messages: [
           ...MessageV2.toModelMessages(msgs, model),
-          ...(reminder
+          ...(notice
             ? [
                 {
                   role: "user" as const,
-                  content: `<system-reminder>${reminder}</system-reminder>`,
+                  content: `<system-reminder>${notice}</system-reminder>`,
                 },
               ]
             : []),
-          ...(isLastStep
+          ...(isLastStep && !contract
             ? [
                 {
                   role: ProviderTransform.isGeminiTarget(model) ? ("user" as const) : ("assistant" as const),
@@ -855,9 +861,14 @@ export namespace SessionPrompt {
               ]
             : []),
         ],
-        tools,
+        // The last step of a schema run offers only the protocol tools, so a
+        // model on auto tool choice cannot run a work tool either (#267).
+        tools:
+          isLastStep && contract
+            ? Object.fromEntries(Object.entries(tools).filter(([, definition]) => ToolGuidance.isProtocol(definition)))
+            : tools,
         model,
-        toolChoice: contract ? structuredToolChoice(model, reminder) : undefined,
+        toolChoice: contract ? structuredToolChoice(model, notice) : undefined,
         structured: contract
           ? {
               reject,

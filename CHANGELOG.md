@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.7 (2026-12-01)
+
+### Fixes
+
+- **Schema runs return their result at the step limit**: with `--output-schema`, the last step before the agent's step cap now asks the model to call `StructuredOutput` with the result file it has written, with tool choice forced to it where the model accepts forced tool choice. Before, the last step sent the text-only max-steps prompt, which forbade every tool call, including `StructuredOutput`, so a run that reached the cap failed with `step_limit` even when its result file was ready. Validation and the corrective budget still apply; a run with no valid result on that step still fails with `step_limit` and exit 3. That last step offers only `StructuredOutput`, so a model that cannot be forced to call it cannot run a work tool instead. Runs without `--output-schema` keep the text-only last step. (#268, refs #267)
+
 ## 0.5.6 (2026-11-30)
 
 ### Features
