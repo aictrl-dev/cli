@@ -1,6 +1,6 @@
 # Released CLI consumer-contract smoke
 
-A credential-free companion to the [real-provider PR review recipe](../../README.md#2-drop-in-github-actions-pr-review-split-secret-pattern). It runs the published **0.5.6** binary. A scripted loopback provider requests a real file read and checks the returned bytes. It tests CLI integration, JSON events and failure handling; it does not measure model coding quality or establish safety for untrusted checkouts.
+A credential-free companion to the [real-provider PR review recipe](../../README.md#2-drop-in-github-actions-pr-review-split-secret-pattern). It runs the published **0.5.7** binary. A scripted loopback provider requests a real file read and checks the returned bytes. It tests CLI integration, JSON events and failure handling; it does not measure model coding quality or establish safety for untrusted checkouts.
 
 ## Run locally
 
@@ -9,10 +9,10 @@ Use Node **20.20.2** and the published Linux x64 baseline native package. Packag
 ```bash
 CLI_DIR=$(mktemp -d)
 npm install --prefix "$CLI_DIR" --ignore-scripts --no-audit --no-fund \
-  @aictrl/cli@0.5.6 @aictrl/cli-linux-x64-baseline@0.5.6
+  @aictrl/cli@0.5.7 @aictrl/cli-linux-x64-baseline@0.5.7
 node examples/released-smoke/smoke.mjs \
   --binary "$CLI_DIR/node_modules/@aictrl/cli-linux-x64-baseline/bin/aictrl" \
-  --expected-sha256 44af63abe00fad5c371d34fdb7cffd13d7a0c1bf8808706906b2cf1c088d3092 \
+  --expected-sha256 322d3c9cd11f2fabc24b2291350ce653513941ea6ce90fdf76ff7a9d3145aa55 \
   --evidence-dir "$CLI_DIR/evidence"
 ```
 

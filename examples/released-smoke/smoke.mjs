@@ -37,8 +37,8 @@ let pendingFailure
 let signalVersion = 0
 const report = {
   recipe: marker,
-  expectedVersion: "0.5.6",
-  releaseSourceCommit: "7d4c1f77f6df656ec7238453da953ef0bfa41a4e",
+  expectedVersion: "0.5.7",
+  releaseSourceCommit: "6b077911903bd691c4ab1406a71665fcd1ec9ffa",
   startedUTC: new Date().toISOString(),
   nodeVersion: process.version,
   binary,
