@@ -520,6 +520,31 @@ test("step cap without a valid result has an explicit failure", async () => {
   expect(result.info.error).toMatchObject({ name: "StructuredOutputError", data: { retries: 0 } })
   expect(result.outcomes).toEqual([{ status: "failed", reason: "step_limit", attempts: 1 }])
   expect(result.requests).toHaveLength(1)
+  expect(result.requests[0].tool_choice).toEqual({ type: "function", function: { name: "StructuredOutput" } })
+}, 15_000)
+
+// #267: the text-only max-steps prompt forbade StructuredOutput, so a run at
+// its step cap lost a result it had already written.
+test("the last step forces StructuredOutput and returns the result already written", async () => {
+  const last = await run(["prose", '{"result":"written"}'], 1, { steps: 2 })
+  expect(last.requests).toHaveLength(2)
+  expect(last.requests[1].tool_choice).toEqual({ type: "function", function: { name: "StructuredOutput" } })
+  const request = JSON.stringify(last.requests[1])
+  expect(request).toContain("The step limit is reached")
+  expect(request).not.toContain("MAXIMUM STEPS REACHED")
+  expect(last.info.error).toBeUndefined()
+  expect(last.info.structured).toEqual({ result: "written" })
+  expect(last.outcomes).toEqual([{ status: "accepted", attempts: 2, value: { result: "written" } }])
+}, 15_000)
+
+test("a step-cap model without forced tool choice is still asked for StructuredOutput on its last step", async () => {
+  const result = await run(['{"result":"written"}'], 0, { steps: 1, anthropic: "claude-sonnet-5-5" })
+  expect(result.requests.map((request) => request.tool_choice)).toEqual([{ type: "auto" }])
+  const request = JSON.stringify(result.requests[0])
+  expect(request).toContain("The step limit is reached")
+  expect(request).not.toContain("MAXIMUM STEPS REACHED")
+  expect(result.info.structured).toEqual({ result: "written" })
+  expect(result.outcomes).toEqual([{ status: "accepted", attempts: 1, value: { result: "written" } }])
 }, 15_000)
 
 for (const [name, options, reason] of [

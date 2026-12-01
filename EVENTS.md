@@ -739,6 +739,9 @@ Failure reasons are:
 - `missing`: prose finishes or rejected tool calls spent the budget, or the
   session ended normally without an accepted result.
 - `step_limit`: the agent reached its configured step cap without a result.
+  The last step before the cap asks only for `StructuredOutput`, with tool
+  choice forced to it where the model accepts forced tool choice, so a result
+  file already written can still be returned.
 - `aborted`: the invocation was cancelled, including SIGINT/SIGTERM.
 - `error`: a provider or session error, including stream idle timeout or an
   invalid accepted result received from a remote session.
