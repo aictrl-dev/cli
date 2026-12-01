@@ -861,7 +861,12 @@ export namespace SessionPrompt {
               ]
             : []),
         ],
-        tools,
+        // The last step of a schema run offers only the protocol tools, so a
+        // model on auto tool choice cannot run a work tool either (#267).
+        tools:
+          isLastStep && contract
+            ? Object.fromEntries(Object.entries(tools).filter(([, definition]) => ToolGuidance.isProtocol(definition)))
+            : tools,
         model,
         toolChoice: contract ? structuredToolChoice(model, notice) : undefined,
         structured: contract

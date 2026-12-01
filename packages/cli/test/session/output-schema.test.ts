@@ -529,6 +529,10 @@ test("the last step forces StructuredOutput and returns the result already writt
   const last = await run(["prose", '{"result":"written"}'], 1, { steps: 2 })
   expect(last.requests).toHaveLength(2)
   expect(last.requests[1].tool_choice).toEqual({ type: "function", function: { name: "StructuredOutput" } })
+  expect((last.requests[0].tools as unknown[]).length).toBeGreaterThan(1)
+  expect((last.requests[1].tools as { function: { name: string } }[]).map((tool) => tool.function.name)).toEqual([
+    "StructuredOutput",
+  ])
   const request = JSON.stringify(last.requests[1])
   expect(request).toContain("The step limit is reached")
   expect(request).not.toContain("MAXIMUM STEPS REACHED")
@@ -540,6 +544,8 @@ test("the last step forces StructuredOutput and returns the result already writt
 test("a step-cap model without forced tool choice is still asked for StructuredOutput on its last step", async () => {
   const result = await run(['{"result":"written"}'], 0, { steps: 1, anthropic: "claude-sonnet-5-5" })
   expect(result.requests.map((request) => request.tool_choice)).toEqual([{ type: "auto" }])
+  // Auto tool choice cannot enforce the call, so the last step offers no work tool.
+  expect((result.requests[0].tools as { name: string }[]).map((tool) => tool.name)).toEqual(["StructuredOutput"])
   const request = JSON.stringify(result.requests[0])
   expect(request).toContain("The step limit is reached")
   expect(request).not.toContain("MAXIMUM STEPS REACHED")
